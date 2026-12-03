@@ -11,14 +11,18 @@
 - 이 저장소는 **shinesong 의 사본**이다 — 같은 파일을 쓰고 기능도 모두 같다. 판(js/00-edition.js)은 시작 비밀번호만 가른다.
 - 요청한 기능이 이 저장소에 없으면 shinesong 에 있는지 확인하고 그쪽에서 작업한다
   (사용자가 저장소를 잘못 짚어 말하는 일이 있다).
-- **이 저장소의 앱 파일은 직접 고치지 않는다.** shinesong 에서 고친 뒤 이리로 복사한다(아래).
+- **이 저장소의 앱 파일은 직접 고치지 않는다.** shinesong 에서 고친 뒤 이리로 복사된다(아래).
+- **자동 복사**(shinesong `.github/workflows/sync-fs.yml`): shinesong main 에 머지되면 앱 파일이 이 저장소 main 에
+  곧바로 들어온다(커밋 작성자 `shinesong-sync` · 캐시 번호 꼬리 `.sN`). 그러면 이 저장소에 복사 PR 을 따로 올리지 않는다.
+  못 넣으면 `auto-sync/<커밋>` PR 이 열린다 — 그때만 여기서 머지한다.
 
 ## 두 저장소는 같은 코드다 — shinesong 에서만 고친다
 - 앱 파일(js · index.html · sw.js · tests · data · vendor · 그림)은 **두 저장소가 같고 기능도 모두 같다.**
   `js/00-edition.js` 가 주소에 `flightsimulator` 가 들어 있으면 **절차 훈련판(proc)** — 다른 것은 **시작 비밀번호뿐**(절차 훈련판은 thdenfl).
   (예전의 사이클릭 피치 · 롤 잠금 `CYCLIC_LOCK` 은 이제 두 판 모두 꺼져 있다 — 검사 proccyc 만 잠가 본다.)
-- **고칠 일은 shinesong 에서 한다.** 끝나면 Flightsimulator 로 그대로 복사해 PR 을 하나 더 올린다
-  (`.git` · `.github` · `.nojekyll` · `.gitignore` · `CLAUDE.md` · `node_modules` 만 그 저장소 것을 둔다).
+- **고칠 일은 shinesong 에서 한다.** 머지되면 이 저장소로 자동 복사된다(위). 자동 복사가 돌지 않을 때만(FS_SYNC_TOKEN 없음 —
+  shinesong docs/OPERATIONS.md) shinesong 에서 `node tools/sync-fs.mjs ../flightsimulator` 로 복사해 PR 을 하나 더 올린다
+  (`.git` · `.github` · `.nojekyll` · `.gitignore` · `CLAUDE.md` · `node_modules` · `package-lock.json` 은 이 저장소 것을 둔다).
 - SIM 기능은 SIM 파일(14-simmode · 15-heli3d · 16-sound) 안에 두고, 다른 파일에서 부를 때는 '있으면 부른다'로 짠다.
 - 검사: 두 판 모두 모든 검사를 돌린다. 절차 훈련판을 shinesong 에서 미리 보려면 `EDITION=proc node tests/run.mjs` · 주소 `?edition=proc`.
 
@@ -49,5 +53,5 @@
   머지됐으면 **반드시 새 PR을 만든다.** (브랜치에만 쌓으면 main에 안 들어감)
 
 ### 캐시 버전 · 검사
-- 캐시 번호(`sw.js` CACHE · `index.html` `?v=`)는 shinesong 과 같은 번호를 그대로 가져온다(복사본이므로).
+- 캐시 번호(`sw.js` CACHE · `index.html` `?v=`)는 shinesong 번호를 가져온다(복사본이므로) — 자동 복사는 꼬리 `.sN` 을 붙여 배포마다 새 번호가 되게 한다.
 - 검사는 `node tests/run.mjs` — 이 경로에서는 절차 훈련판으로 돌고 모든 검사를 돌린다(기능이 같으므로).
