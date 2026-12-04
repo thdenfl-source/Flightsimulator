@@ -18,7 +18,7 @@
 
 ## 두 저장소는 같은 코드다 — shinesong 에서만 고친다
 - 앱 파일(js · index.html · sw.js · tests · data · vendor · 그림)은 **두 저장소가 같고 기능도 모두 같다.**
-  `js/00-edition.js` 가 주소에 `flightsimulator` 가 들어 있으면 **절차 훈련판(proc)** — 다른 것은 **시작 비밀번호뿐**(절차 훈련판은 thdenfl).
+  `js/00-edition.js` 가 주소에 `flightsimulator` 가 들어 있으면 **절차 훈련판(proc)** — 다른 것은 **시작 비밀번호뿐**(비밀번호는 SHA-256 해시로만 둔다 — js/00-gate.js · 평문은 코드 · 검사 · 문서 어디에도 적지 않는다).
   (예전의 사이클릭 피치 · 롤 잠금 `CYCLIC_LOCK` 은 이제 두 판 모두 꺼져 있다 — 검사 proccyc 만 잠가 본다.)
 - **고칠 일은 shinesong 에서 한다.** 머지되면 이 저장소로 자동 복사된다(위). 자동 복사가 돌지 않을 때만(FS_SYNC_TOKEN 없음 —
   shinesong docs/OPERATIONS.md) shinesong 에서 `node tools/sync-fs.mjs ../flightsimulator` 로 복사해 PR 을 하나 더 올린다
