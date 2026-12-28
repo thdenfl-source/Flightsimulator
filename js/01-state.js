@@ -1228,15 +1228,30 @@ function toggleObs() {
 
 // ── NAVD CPL — 코스에서 좌우 50° 안으로 다가가고(코스와 기수 각) 코스선에서 RNP 안이면 결합(녹색), 아니면 무장(흰색)만 ──
 //   무장 중에는 지금 롤 모드(HDG 등)가 그대로 몰고, 조건에 들면 저절로 결합한다. 다시 누르면 무장을 거둔다.
-const NAV_CAP_DEG = 50;
+//   50° 보다 가파르게(90° 등 — 최대 NAV_CAP_STEEP_DEG) 코스 쪽으로 다가가도 RNP 안(또는 표준선회로 코스에 눕는 데 드는
+//   옆거리 R(1 − cos θ) 안 — 빠르면 RNP 보다 넓다)에 들면 결합한다 — 결합하면 NAV 가 정한 인터셉트 각(45°)으로 돌아 들어가고
+//   코스 가까이면 표준선회 원호로 바로 눕는다(01b navFmsIcptAng). 종전엔 50° 밖이면 영영 결합하지 않았다.
+const NAV_CAP_DEG = 50, NAV_CAP_STEEP_DEG = 135;
 let navArmed = false;
 function navCaptureOk() {
   try {
     const L = typeof activeCourseLine === 'function' ? activeCourseLine() : null;
     if (!L) return false;
-    const xtk = Math.abs(courseXtk(L)), crs = activeCrs();
-    const ang = Math.abs(normAS(S.hdg - crs));
-    return Number.isFinite(xtk) && xtk <= Math.max(0.05, rnp) && ang <= NAV_CAP_DEG;
+    // 기준은 목표 항로점으로 가는 '코스선 그 자체'의 방향(지금 자리에서 · DME 아크면 접선)이다 — CRS(S.crs)가 아니다.
+    //   레그를 코스 밖에서 활성화하면 S.crs 는 '그때 자리 → 목표 항로점' 방위로 굳어 레그 코스와 수십 도 어긋나,
+    //   레그에 10° 로 다가가도 50° 밖으로 보아 결합하지 않았다. B/C(LOC)는 반대 방향으로 난다.
+    let crs = courseCrsHere(L);
+    if (navBcOn && navSrc !== 'FMS' && navRadios[navSrc] && navRadios[navSrc].loc) crs = normA(crs + 180);
+    const xs = courseXtk(L), xtk = Math.abs(xs);            // xs + = 코스 오른쪽
+    if (!Number.isFinite(xtk)) return false;
+    const rel = normAS(S.hdg - crs), ang = Math.abs(rel);
+    const zone = Math.max(0.05, rnp);
+    if (ang <= NAV_CAP_DEG) return xtk <= zone;
+    // 가파른 진입 — 코스 쪽으로 다가가고 있을 때만(코스 오른쪽이면 기수가 코스보다 왼쪽 · 코스 위면 어느 쪽이든)
+    const closing = xtk < 0.05 || Math.sign(rel) === -Math.sign(xs);
+    if (!closing || ang > NAV_CAP_STEEP_DEG) return false;
+    const lead = navTurnRadiusNM() * (1 - Math.cos(ang * D2R));
+    return xtk <= Math.max(zone, lead);
   } catch (e) { return false; }
 }
 function navArmStep() {
