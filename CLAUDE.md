@@ -38,9 +38,14 @@
    - repo: `Flightsimulator`
    - head: `claude/keen-darwin-9c4ek`
    - base: `main`
-4. **PR 머지는 사용자가 직접 GitHub에서 수행한다. Claude는 절대 머지하지 않는다.**
-   - 사용자가 GitHub에서 머지 → Actions 정상 트리거 → GitHub Pages 배포
-   - Claude가 API로 머지하면 Actions가 트리거되지 않아 사이트에 미반영됨
+4. **PR 머지 — 사용자가 Claude 에게 맡겼다(2026-12-28 "니가 머지해").** shinesong 과 같은 규칙이다.
+   - GitHub 검사(문법 · 캐시 번호 · 회귀 테스트)가 **모두 통과**하고 충돌이 없을 때만 머지한다.
+     `gh api -X PUT repos/thdenfl-source/Flightsimulator/pulls/<번호>/merge -f merge_method=merge -f sha=<head>`
+   - Cloudflare 'Workers Builds: flightsimulator' 는 GitHub Pages 배포와 따로 도는 Cloudflare 빌드다 — 이것만 빨강이면(`mergeable_state` unstable) 머지해도 된다.
+     (2026-12-27 부터 main 에서도 실패한다 — 빌드 기록은 Cloudflare 대시보드에서만 보인다 · 머지 보고에 상태를 함께 알린다)
+   - 사용자 토큰(gh)으로 머지하면 Actions 가 정상으로 돈다(예전 메모 'API 로 머지하면 안 돈다'는 GITHUB_TOKEN 으로 머지할 때 이야기).
+   - 머지가 막히면 **한 번만 다시** 해 보고, 그래도 안 되면 까닭을 적어 사용자에게 알린다(우회하지 않는다).
+   - 머지가 끝나면 **언제나 알린다** — 머지한 PR · 배포 결과.
 
 #### PR 분할 기준 (남발 방지)
 - **한 작업 요청 = 1 PR** 을 원칙으로 한다. 같은 요청에 대한 후속 미세 수정
